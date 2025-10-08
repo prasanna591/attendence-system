@@ -1,0 +1,199 @@
+<!-- templates/mark_attendance.html -->
+{% extends "base.html" %} {% block title %}Mark Attendance{% endblock %} {%
+block content %}
+<div class="card" style="max-width: 900px; margin: 0 auto">
+  <h2 style="color: #667eea; margin-bottom: 2rem">Mark Attendance</h2>
+
+  <div id="message"></div>
+
+  <div style="text-align: center">
+    <div id="video-container" style="position: relative">
+      <img
+        id="video-feed"
+        src="{{ url_for('video_feed') }}"
+        style="
+          width: 100%;
+          max-width: 640px;
+          border-radius: 10px;
+          display: none;
+        "
+        onload="this.style.display='block'; document.getElementById('loading-video').style.display='none';"
+        onerror="handleVideoError()"
+      />
+      <div
+        id="loading-video"
+        style="padding: 3rem; background: #f7fafc; border-radius: 10px"
+      >
+        <p style="color: #666">Loading camera feed...</p>
+        <div
+          class="spinner"
+          style="
+            margin: 1rem auto;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e2e8f0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+          "
+        ></div>
+      </div>
+    </div>
+
+    <div style="margin-top: 2rem">
+      <button
+        id="mark-btn"
+        onclick="markAttendance()"
+        class="btn btn-success"
+        style="font-size: 1.1rem; padding: 1rem 2rem"
+      >
+        ✓ Mark Attendance
+      </button>
+      <button
+        onclick="reloadCamera()"
+        class="btn"
+        style="
+          font-size: 1rem;
+          padding: 1rem 1.5rem;
+          background: #e2e8f0;
+          color: #333;
+          margin-left: 1rem;
+        "
+      >
+        🔄 Reload Camera
+      </button>
+    </div>
+
+    <div
+      style="
+        margin-top: 2rem;
+        padding: 1rem;
+        background: #f7fafc;
+        border-radius: 10px;
+      "
+    >
+      <h4 style="color: #333; margin-bottom: 0.5rem">Instructions:</h4>
+      <ul style="text-align: left; color: #666; line-height: 1.8">
+        <li>Position your face in front of the camera</li>
+        <li>Ensure good lighting for accurate recognition</li>
+        <li>Wait for the green box to appear around your face</li>
+        <li>Click "Mark Attendance" to record your presence</li>
+        <li>If camera doesn't load, click "Reload Camera"</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<style>
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>
+
+<script>
+  let isMarking = false;
+  let videoLoadAttempts = 0;
+  const maxVideoLoadAttempts = 3;
+
+  function handleVideoError() {
+    videoLoadAttempts++;
+    const loadingDiv = document.getElementById("loading-video");
+
+    if (videoLoadAttempts < maxVideoLoadAttempts) {
+      loadingDiv.innerHTML =
+        '<p style="color: #f56565;">Camera loading failed. Retrying...</p>';
+      setTimeout(() => {
+        document.getElementById("video-feed").src =
+          "{{ url_for('video_feed') }}?" + new Date().getTime();
+      }, 2000);
+    } else {
+      loadingDiv.innerHTML = `
+            <p style="color: #f56565; margin-bottom: 1rem;">⚠️ Unable to load camera feed</p>
+            <p style="color: #666; font-size: 0.9rem;">Possible causes:</p>
+            <ul style="color: #666; font-size: 0.9rem; text-align: left; margin: 1rem auto; max-width: 400px;">
+                <li>Camera is being used by another application</li>
+                <li>Camera permissions not granted</li>
+                <li>Camera driver issues</li>
+            </ul>
+            <button onclick="reloadCamera()" class="btn btn-primary" style="margin-top: 1rem;">Try Again</button>
+        `;
+    }
+  }
+
+  function reloadCamera() {
+    videoLoadAttempts = 0;
+    document.getElementById("loading-video").style.display = "block";
+    document.getElementById("loading-video").innerHTML =
+      '<p style="color: #666;">Reloading camera feed...</p><div class="spinner" style="margin: 1rem auto; width: 40px; height: 40px; border: 4px solid #e2e8f0; border-top-color: #667eea; border-radius: 50%; animation: spin 1s linear infinite;"></div>';
+    document.getElementById("video-feed").style.display = "none";
+
+    // Stop and restart camera
+    fetch("/stop_camera", { method: "POST" }).then(() => {
+      setTimeout(() => {
+        document.getElementById("video-feed").src =
+          "{{ url_for('video_feed') }}?" + new Date().getTime();
+      }, 1000);
+    });
+  }
+
+  function markAttendance() {
+    if (isMarking) return;
+
+    isMarking = true;
+    const btn = document.getElementById("mark-btn");
+    btn.disabled = true;
+    btn.textContent = "Processing...";
+    btn.style.background = "#cbd5e0";
+
+    fetch("/capture_attendance", {
+      method: "POST",
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        const messageDiv = document.getElementById("message");
+        if (data.success) {
+          messageDiv.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
+        } else {
+          messageDiv.innerHTML = `<div class="alert alert-error">${data.message}</div>`;
+        }
+
+        // Scroll to message
+        messageDiv.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+        setTimeout(() => {
+          messageDiv.innerHTML = "";
+        }, 5000);
+      })
+      .catch((error) => {
+        const messageDiv = document.getElementById("message");
+        messageDiv.innerHTML = `<div class="alert alert-error">Error: ${error.message}. Please try again.</div>`;
+      })
+      .finally(() => {
+        isMarking = false;
+        btn.disabled = false;
+        btn.textContent = "✓ Mark Attendance";
+        btn.style.background = "#48bb78";
+      });
+  }
+
+  // Stop camera when leaving page
+  window.addEventListener("beforeunload", function () {
+    fetch("/stop_camera", { method: "POST", keepalive: true });
+  });
+
+  // Test camera on page load
+  window.addEventListener("load", function () {
+    setTimeout(() => {
+      fetch("/test_camera")
+        .then((response) => response.json())
+        .then((data) => {
+          if (!data.success) {
+            console.error("Camera test failed:", data.message);
+          }
+        });
+    }, 2000);
+  });
+</script>
+{% endblock %}

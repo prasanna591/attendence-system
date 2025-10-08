@@ -1,0 +1,112 @@
+{% extends "base.html" %} {% block title %}View Attendance{% endblock %} {%
+block content %}
+<div class="card">
+  <h2 style="color: #667eea; margin-bottom: 2rem">Attendance Reports</h2>
+
+  <form
+    method="GET"
+    style="
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    "
+  >
+    <div class="form-group" style="margin-bottom: 0">
+      <label>Filter by Date</label>
+      <input
+        type="date"
+        name="date"
+        value="{{ request.args.get('date', '') }}"
+      />
+    </div>
+
+    <div class="form-group" style="margin-bottom: 0">
+      <label>Search Student</label>
+      <input
+        type="text"
+        name="student"
+        placeholder="Name or Register Number"
+        value="{{ request.args.get('student', '') }}"
+      />
+    </div>
+
+    <div style="display: flex; align-items: flex-end; gap: 0.5rem">
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a
+        href="{{ url_for('view_attendance') }}"
+        class="btn"
+        style="background: #e2e8f0; color: #333"
+        >Clear</a
+      >
+    </div>
+  </form>
+
+  {% if records %}
+  <div style="overflow-x: auto">
+    <table>
+      <thead>
+        <tr>
+          <th>S.No</th>
+          <th>Register Number</th>
+          <th>Name</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in records %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ record[2] }}</td>
+          <td>{{ record[3] }}</td>
+          <td>
+            <span
+              style="
+                padding: 0.25rem 0.75rem;
+                background: #c6f6d5;
+                color: #22543d;
+                border-radius: 20px;
+                font-size: 0.9rem;
+              "
+            >
+              {{ record[4] }}
+            </span>
+          </td>
+          <td>{{ record[5] }}</td>
+          <td>{{ record[6] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top: 2rem; text-align: center">
+    <button onclick="window.print()" class="btn btn-primary">
+      🖨️ Print Report
+    </button>
+  </div>
+  {% else %}
+  <p style="text-align: center; color: #666; padding: 3rem">
+    No attendance records found.
+  </p>
+  {% endif %}
+</div>
+
+<style>
+  @media print {
+    .navbar,
+    button,
+    form {
+      display: none !important;
+    }
+    body {
+      background: white;
+    }
+    .card {
+      box-shadow: none;
+    }
+  }
+</style>
+{% endblock %}

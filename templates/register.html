@@ -1,0 +1,124 @@
+{% extends "base.html" %} {% block title %}Register Student{% endblock %} {%
+block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto">
+  <h2 style="color: #667eea; margin-bottom: 2rem">Register New Student</h2>
+
+  <div id="message"></div>
+
+  <form id="registerForm">
+    <div class="form-group">
+      <label>Student Name</label>
+      <input type="text" id="name" required />
+    </div>
+
+    <div class="form-group">
+      <label>Register Number</label>
+      <input type="text" id="register_number" required />
+    </div>
+
+    <div class="form-group">
+      <label>Capture Photo</label>
+      <video id="video" autoplay style="margin-top: 1rem"></video>
+      <canvas id="canvas" style="display: none"></canvas>
+      <button
+        type="button"
+        onclick="capturePhoto()"
+        class="btn btn-success"
+        style="margin-top: 1rem"
+      >
+        📸 Capture Photo
+      </button>
+    </div>
+
+    <div id="preview" style="display: none; margin-top: 1rem">
+      <label>Preview</label>
+      <img
+        id="captured_image"
+        style="
+          width: 100%;
+          max-width: 300px;
+          border-radius: 10px;
+          margin-top: 0.5rem;
+        "
+      />
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="margin-top: 1rem">
+      Register Student
+    </button>
+  </form>
+</div>
+
+<script>
+  const video = document.getElementById("video");
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+  let capturedImage = null;
+
+  // Start video stream
+  navigator.mediaDevices
+    .getUserMedia({ video: true })
+    .then((stream) => {
+      video.srcObject = stream;
+    })
+    .catch((err) => {
+      alert("Could not access camera: " + err);
+    });
+
+  function capturePhoto() {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0);
+    capturedImage = canvas.toDataURL("image/jpeg");
+
+    document.getElementById("captured_image").src = capturedImage;
+    document.getElementById("preview").style.display = "block";
+  }
+
+  document
+    .getElementById("registerForm")
+    .addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      if (!capturedImage) {
+        showMessage("Please capture a photo first", "error");
+        return;
+      }
+
+      const data = {
+        name: document.getElementById("name").value,
+        register_number: document.getElementById("register_number").value,
+        image_data: capturedImage,
+      };
+
+      fetch("/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams(data),
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.success) {
+            showMessage(data.message, "success");
+            setTimeout(() => {
+              window.location.href = "/dashboard";
+            }, 1500);
+          } else {
+            showMessage(data.message, "error");
+          }
+        });
+    });
+
+  function showMessage(msg, type) {
+    const messageDiv = document.getElementById("message");
+    messageDiv.innerHTML = `<div class="alert alert-${
+      type === "success" ? "success" : "error"
+    }">${msg}</div>`;
+    setTimeout(() => {
+      messageDiv.innerHTML = "";
+    }, 3000);
+  }
+</script>
+{% endblock %}

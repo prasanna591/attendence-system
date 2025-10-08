@@ -1,0 +1,485 @@
+{% extends "base.html" %} {% block title %}Login - Smart Attendance System{%
+endblock %} {% block content %}
+<div style="max-width: 400px; margin: 5rem auto">
+  <div class="card">
+    <h2 style="text-align: center; color: #667eea; margin-bottom: 2rem">
+      Admin Login
+    </h2>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" required />
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" required />
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%">
+        Login
+      </button>
+    </form>
+
+    <p style="text-align: center; margin-top: 1rem; color: #666">
+      Default: admin / admin123
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+<style>
+  /* Enhanced Admin Login Styling */
+
+  /* Login Container */
+  div[style*="max-width: 400px"][style*="margin: 5rem auto"] {
+    max-width: 480px !important;
+    margin: 5rem auto !important;
+    padding: 0 1rem;
+    animation: fadeInUp 0.8s ease;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Login Card */
+  div[style*="max-width: 400px"] .card {
+    background: white !important;
+    border-radius: 20px !important;
+    padding: 3rem 2.5rem !important;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15) !important;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Decorative top border */
+  div[style*="max-width: 400px"] .card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #667eea 100%);
+    background-size: 200% 100%;
+    animation: shimmer 3s linear infinite;
+  }
+
+  @keyframes shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  /* Decorative background pattern */
+  div[style*="max-width: 400px"] .card::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(
+      circle,
+      rgba(102, 126, 234, 0.05) 0%,
+      transparent 70%
+    );
+    pointer-events: none;
+    animation: rotate 20s linear infinite;
+  }
+
+  @keyframes rotate {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Login Header */
+  div[style*="max-width: 400px"] .card h2 {
+    text-align: center !important;
+    color: #667eea !important;
+    margin-bottom: 2.5rem !important;
+    font-size: 2rem;
+    font-weight: 700;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  div[style*="max-width: 400px"] .card h2::before {
+    content: "🔐";
+    font-size: 3.5rem;
+    animation: swing 2s ease-in-out infinite;
+    display: block;
+  }
+
+  @keyframes swing {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    25% {
+      transform: rotate(10deg);
+    }
+    75% {
+      transform: rotate(-10deg);
+    }
+  }
+
+  /* Error Alert */
+  div[style*="max-width: 400px"] .alert-error {
+    background: linear-gradient(135deg, #fed7d7 0%, #fc8181 100%) !important;
+    color: #742a2a !important;
+    padding: 1rem 1.25rem !important;
+    border-radius: 12px !important;
+    margin-bottom: 1.5rem !important;
+    border-left: 4px solid #f56565 !important;
+    font-weight: 500 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.75rem !important;
+    animation: shake 0.5s ease;
+    position: relative;
+    z-index: 1;
+  }
+
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(-10px);
+    }
+    75% {
+      transform: translateX(10px);
+    }
+  }
+
+  div[style*="max-width: 400px"] .alert-error::before {
+    content: "⚠️";
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  /* Form Styling */
+  div[style*="max-width: 400px"] form {
+    position: relative;
+    z-index: 1;
+  }
+
+  div[style*="max-width: 400px"] .form-group {
+    margin-bottom: 1.75rem !important;
+    position: relative;
+  }
+
+  div[style*="max-width: 400px"] .form-group label {
+    display: block !important;
+    margin-bottom: 0.75rem !important;
+    font-weight: 600 !important;
+    color: #4a5568 !important;
+    font-size: 0.95rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+  }
+
+  div[style*="max-width: 400px"] .form-group:nth-of-type(1) label::before {
+    content: "👤";
+    font-size: 1.2rem;
+  }
+
+  div[style*="max-width: 400px"] .form-group:nth-of-type(2) label::before {
+    content: "🔑";
+    font-size: 1.2rem;
+  }
+
+  /* Input Fields */
+  div[style*="max-width: 400px"] .form-group input {
+    width: 100% !important;
+    padding: 1rem 1.25rem !important;
+    padding-left: 3rem !important;
+    border: 2px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    font-size: 1rem !important;
+    transition: all 0.3s ease !important;
+    background: #f7fafc !important;
+    font-family: inherit !important;
+  }
+
+  div[style*="max-width: 400px"] .form-group input:focus {
+    outline: none !important;
+    border-color: #667eea !important;
+    background: white !important;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1) !important;
+    transform: translateY(-2px);
+  }
+
+  div[style*="max-width: 400px"] .form-group input:hover {
+    border-color: #cbd5e0;
+  }
+
+  /* Input Icons */
+  div[style*="max-width: 400px"] .form-group {
+    position: relative;
+  }
+
+  div[style*="max-width: 400px"] .form-group::after {
+    position: absolute;
+    left: 1rem;
+    top: 3.2rem;
+    font-size: 1.2rem;
+    color: #a0aec0;
+    pointer-events: none;
+    transition: color 0.3s ease;
+  }
+
+  div[style*="max-width: 400px"] .form-group:nth-of-type(1)::after {
+    content: "👤";
+  }
+
+  div[style*="max-width: 400px"] .form-group:nth-of-type(2)::after {
+    content: "🔒";
+  }
+
+  div[style*="max-width: 400px"] .form-group input:focus + label::after,
+  div[style*="max-width: 400px"] .form-group:has(input:focus)::after {
+    color: #667eea;
+  }
+
+  /* Login Button */
+  div[style*="max-width: 400px"] button.btn-primary {
+    width: 100% !important;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+    padding: 1.1rem 2rem !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    font-size: 1.1rem !important;
+    border: none !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.35) !important;
+    margin-top: 0.5rem !important;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  div[style*="max-width: 400px"] button.btn-primary::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+  }
+
+  div[style*="max-width: 400px"] button.btn-primary:hover::before {
+    width: 400px;
+    height: 400px;
+  }
+
+  div[style*="max-width: 400px"] button.btn-primary:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 12px 32px rgba(102, 126, 234, 0.45) !important;
+  }
+
+  div[style*="max-width: 400px"] button.btn-primary:active {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 16px rgba(102, 126, 234, 0.35) !important;
+  }
+
+  div[style*="max-width: 400px"] button.btn-primary::after {
+    content: "→";
+    margin-left: 0.75rem;
+    font-size: 1.3rem;
+    transition: transform 0.3s ease;
+    position: relative;
+    z-index: 1;
+  }
+
+  div[style*="max-width: 400px"] button.btn-primary:hover::after {
+    transform: translateX(5px);
+  }
+
+  /* Default Credentials Text */
+  div[style*="max-width: 400px"] p[style*="text-align: center"] {
+    text-align: center !important;
+    margin-top: 1.5rem !important;
+    color: #718096 !important;
+    font-size: 0.9rem !important;
+    padding: 1rem !important;
+    background: linear-gradient(135deg, #f7f9fc 0%, #edf2f7 100%) !important;
+    border-radius: 10px !important;
+    border: 1px dashed #cbd5e0 !important;
+    position: relative;
+    z-index: 1;
+  }
+
+  div[style*="max-width: 400px"] p[style*="text-align: center"]::before {
+    content: "💡";
+    display: block;
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Password Toggle Icon (optional enhancement) */
+  div[style*="max-width: 400px"] .form-group:nth-of-type(2) {
+    position: relative;
+  }
+
+  /* Loading State */
+  div[style*="max-width: 400px"] button.btn-primary:disabled {
+    opacity: 0.7;
+    cursor: not-allowed !important;
+    transform: none !important;
+  }
+
+  div[style*="max-width: 400px"] button.btn-primary.loading::after {
+    content: "";
+    position: absolute;
+    right: 1.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: translateY(-50%) rotate(360deg);
+    }
+  }
+
+  /* Security Badge */
+  div[style*="max-width: 400px"] .card::before {
+    content: "";
+    position: absolute;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    width: 60px;
+    height: 60px;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23cbd5e0"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>')
+      no-repeat center;
+    background-size: contain;
+    opacity: 0.1;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 480px) {
+    div[style*="max-width: 400px"] {
+      margin: 2rem auto !important;
+      padding: 0 1rem !important;
+    }
+
+    div[style*="max-width: 400px"] .card {
+      padding: 2rem 1.5rem !important;
+    }
+
+    div[style*="max-width: 400px"] .card h2 {
+      font-size: 1.5rem;
+    }
+
+    div[style*="max-width: 400px"] .card h2::before {
+      font-size: 2.5rem;
+    }
+
+    div[style*="max-width: 400px"] button.btn-primary {
+      font-size: 1rem !important;
+      padding: 1rem 1.5rem !important;
+    }
+  }
+
+  /* Focus visible for accessibility */
+  div[style*="max-width: 400px"] input:focus-visible,
+  div[style*="max-width: 400px"] button:focus-visible {
+    outline: 3px solid #667eea !important;
+    outline-offset: 3px !important;
+  }
+
+  /* Smooth transitions */
+  * {
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Background enhancement for login page */
+  body:has(div[style*="max-width: 400px"][style*="margin: 5rem auto"]) {
+    position: relative;
+    overflow: hidden;
+  }
+
+  body:has(div[style*="max-width: 400px"][style*="margin: 5rem auto"])::before {
+    content: "";
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(
+        circle at 20% 80%,
+        rgba(102, 126, 234, 0.15) 0%,
+        transparent 50%
+      ),
+      radial-gradient(
+        circle at 80% 20%,
+        rgba(118, 75, 162, 0.15) 0%,
+        transparent 50%
+      ),
+      radial-gradient(
+        circle at 40% 40%,
+        rgba(102, 126, 234, 0.1) 0%,
+        transparent 50%
+      );
+    animation: float 20s ease-in-out infinite;
+    z-index: -1;
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    33% {
+      transform: translate(30px, -30px);
+    }
+    66% {
+      transform: translate(-20px, 20px);
+    }
+  }
+</style>
